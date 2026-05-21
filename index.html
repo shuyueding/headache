@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>头疼日记ready</title>
+  <meta name="theme-color" content="#8b5cf6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="头疼日记">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-left"></div>
+  <div class="ambient ambient-right"></div>
+
+  <div class="device-shell">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <nav class="top-nav" aria-label="页面切换">
+          <button class="nav-button is-active" data-tab="calendar" type="button">日历</button>
+          <button class="nav-button" data-tab="summary" type="button">总结</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="screen">
+      <section id="calendarView" class="view is-active dashboard-view">
+        <section class="panel calendar-panel">
+          <div class="month-switcher">
+            <button id="prevMonthButton" class="icon-button" type="button" aria-label="上个月">‹</button>
+            <div class="month-heading">
+              <h2 id="monthLabel"></h2>
+              <p id="monthMeta" class="support-text"></p>
+            </div>
+            <div class="month-actions">
+              <button id="todayButton" class="ghost-button compact-button" type="button">今天</button>
+              <button id="nextMonthButton" class="icon-button" type="button" aria-label="下个月">›</button>
+            </div>
+          </div>
+
+          <div class="weekday-row">
+            <span>一</span>
+            <span>二</span>
+            <span>三</span>
+            <span>四</span>
+            <span>五</span>
+            <span>六</span>
+            <span>日</span>
+          </div>
+
+          <div id="calendarGrid" class="calendar-grid" aria-label="头痛日历"></div>
+
+          <div class="legend compact-legend">
+            <span><i class="legend-dot legend-headache"></i>头痛日</span>
+            <span><i class="legend-dot legend-empty"></i>默认无头痛</span>
+            <button id="exportButton" class="ghost-button tiny-button export-button" type="button">导出 Excel</button>
+          </div>
+        </section>
+
+        <section class="panel overview-panel">
+          <div class="section-header compact-section-header">
+            <div>
+              <p class="eyebrow">当天概览</p>
+              <h3 id="selectedDateLabel"></h3>
+            </div>
+            <span id="recordStateBadge" class="state-badge">默认 · 不头疼</span>
+          </div>
+
+          <div id="dailySummary" class="daily-summary"></div>
+
+          <div class="action-row compact-action-row">
+            <button id="diaryActionButton" class="primary-button tiny-button action-compact-button" type="button">添加头疼日记</button>
+            <button id="deleteButton" class="ghost-button danger-button tiny-button action-compact-button" type="button" hidden>删除记录</button>
+          </div>
+          <p id="calendarFeedback" class="feedback-text compact-feedback" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <section id="editorView" class="view editor-view">
+        <section class="panel editor-panel" aria-label="编辑头疼日记">
+          <div class="section-header compact-section-header editor-header">
+            <div>
+              <p class="eyebrow">头疼日记</p>
+              <h3 id="editorTitle">添加当天头疼日记</h3>
+              <p id="editorDateLabel" class="support-text"></p>
+            </div>
+            <button id="backToCalendarButton" class="ghost-button compact-button" type="button">返回日历</button>
+          </div>
+
+          <form id="entryForm" class="entry-form">
+            <div class="field-block">
+              <div class="field-row">
+                <label for="painLevelInput" class="field-label">等级 0-10</label>
+                <span id="painLevelValue" class="value-pill">5</span>
+              </div>
+              <input id="painLevelInput" class="pain-range" type="range" min="0" max="10" step="1" value="5">
+            </div>
+
+            <div class="field-block">
+              <label class="field-label">是否呕吐？</label>
+              <div id="vomitingGroup" class="segment-group" data-field="vomiting"></div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label">疼痛位置</label>
+              <div class="chip-editor-row">
+                <div id="locationsGroup" class="chip-group" data-field="locations"></div>
+                <button class="ghost-button tiny-button add-option-button add-option-icon-button" data-add-toggle="locations" type="button" aria-label="添加疼痛位置">+</button>
+              </div>
+              <div class="add-option-row is-hidden" data-add-row="locations">
+                <input class="text-input add-option-input" data-add-input="locations" type="text" placeholder="添加新的疼痛位置">
+                <button class="primary-button tiny-button add-option-confirm inline-action-button" data-add-confirm="locations" type="button">加入</button>
+                <button class="ghost-button tiny-button add-option-cancel inline-action-button" data-add-cancel="locations" type="button">取消</button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label">可能诱因</label>
+              <div class="chip-editor-row">
+                <div id="triggersGroup" class="chip-group" data-field="triggers"></div>
+                <button class="ghost-button tiny-button add-option-button add-option-icon-button" data-add-toggle="triggers" type="button" aria-label="添加新的诱因">+</button>
+              </div>
+              <div class="add-option-row is-hidden" data-add-row="triggers">
+                <input class="text-input add-option-input" data-add-input="triggers" type="text" placeholder="添加新的诱因">
+                <button class="primary-button tiny-button add-option-confirm inline-action-button" data-add-confirm="triggers" type="button">加入</button>
+                <button class="ghost-button tiny-button add-option-cancel inline-action-button" data-add-cancel="triggers" type="button">取消</button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label">吃了什么药</label>
+              <div class="chip-editor-row">
+                <div id="medicationsGroup" class="chip-group" data-field="medications"></div>
+                <button class="ghost-button tiny-button add-option-button add-option-icon-button" data-add-toggle="medications" type="button" aria-label="添加新的药物">+</button>
+              </div>
+              <div class="add-option-row is-hidden" data-add-row="medications">
+                <input class="text-input add-option-input" data-add-input="medications" type="text" placeholder="添加新的药物">
+                <button class="primary-button tiny-button add-option-confirm inline-action-button" data-add-confirm="medications" type="button">加入</button>
+                <button class="ghost-button tiny-button add-option-cancel inline-action-button" data-add-cancel="medications" type="button">取消</button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <div class="field-row">
+                <label for="reliefLevelInput" class="field-label">缓解程度 0-10</label>
+                <span id="reliefLevelValue" class="value-pill">0</span>
+              </div>
+              <input id="reliefLevelInput" class="pain-range" type="range" min="0" max="10" step="1" value="0">
+            </div>
+
+            <div class="field-block">
+              <label for="notesInput" class="field-label">备注</label>
+              <textarea id="notesInput" class="text-area" rows="4"></textarea>
+            </div>
+
+            <div class="action-row">
+              <button id="saveButton" class="primary-button" type="submit">保存头疼日记</button>
+              <button id="cancelButton" class="ghost-button" type="button">取消</button>
+            </div>
+
+            <p id="editorFeedback" class="feedback-text" aria-live="polite"></p>
+          </form>
+        </section>
+      </section>
+
+      <section id="summaryView" class="view summary-view">
+        <section class="panel summary-filter-panel">
+          <div class="summary-toolbar">
+            <div>
+              <p class="eyebrow">总结范围</p>
+              <h2 class="panel-title">数据总结</h2>
+              <p id="summaryScopeLabel" class="support-text"></p>
+            </div>
+            <button id="summaryResetButton" class="ghost-button compact-button" type="button">回到本月</button>
+          </div>
+
+          <div id="summaryModeGroup" class="segment-group filter-mode-group">
+            <button class="segment-button is-active" type="button" data-summary-mode="month">按月</button>
+            <button class="segment-button" type="button" data-summary-mode="custom">自定义范围</button>
+          </div>
+
+          <div id="monthFilterFields" class="filter-fields">
+            <label class="filter-field">
+              <span class="filter-label">年份</span>
+              <select id="summaryYearSelect" class="select-input"></select>
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">月份</span>
+              <select id="summaryMonthSelect" class="select-input"></select>
+            </label>
+          </div>
+
+          <div id="customFilterFields" class="filter-fields is-hidden">
+            <label class="filter-field">
+              <span class="filter-label">开始日期</span>
+              <input id="summaryStartInput" class="text-input" type="date">
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">结束日期</span>
+              <input id="summaryEndInput" class="text-input" type="date">
+            </label>
+          </div>
+
+          <p id="summaryFilterFeedback" class="feedback-text"></p>
+        </section>
+
+        <section class="panel summary-content-panel">
+          <div id="summaryCards" class="summary-cards"></div>
+
+          <section class="summary-section">
+            <div class="summary-section-header">
+              <h3 id="distributionTitle">本月热度</h3>
+              <span id="distributionHint" class="support-text">颜色越深代表疼痛越重</span>
+            </div>
+            <div id="summaryDistribution" class="mini-calendar"></div>
+          </section>
+
+          <section class="summary-section">
+            <div class="summary-section-header">
+              <h3>最常见诱因</h3>
+              <span id="triggerCountLabel" class="support-text"></span>
+            </div>
+            <div id="triggerRanking" class="ranking-list"></div>
+          </section>
+
+          <section class="summary-section">
+            <div class="summary-section-header">
+              <h3>最常见疼痛位置</h3>
+              <span id="locationCountLabel" class="support-text"></span>
+            </div>
+            <div id="locationRanking" class="ranking-list"></div>
+          </section>
+
+          <section class="summary-section">
+            <div class="summary-section-header">
+              <h3>最常用药物</h3>
+              <span id="medicationCountLabel" class="support-text"></span>
+            </div>
+            <div id="medicationRanking" class="ranking-list"></div>
+          </section>
+
+          <section class="summary-section insight-panel">
+            <div class="summary-section-header">
+              <h3>观察点</h3>
+              <span class="support-text">只做行为观察，不做医疗判断</span>
+            </div>
+            <div id="insightList" class="insight-list"></div>
+          </section>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
